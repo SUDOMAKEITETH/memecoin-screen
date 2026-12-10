@@ -1,0 +1,235 @@
+{
+  "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+  "getAccountInfo": {
+    "context": {
+      "slot": 12345
+    },
+    "value": {
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "data": {
+        "parsed": {
+          "type": "mint",
+          "info": {
+            "supply": "1000",
+            "mintAuthority": null,
+            "freezeAuthority": null
+          }
+        }
+      }
+    }
+  },
+  "getProgramAccounts": [
+    {
+      "pubkey": "fixture-token-account-0",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEFAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-1",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQFfAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-2",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "DAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxkAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-3",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgJQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-4",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-5",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBARQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-6",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQVQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-7",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgZQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-8",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwdQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-9",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAhQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-10",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "CQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQlQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-11",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "CgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgpQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    },
+    {
+      "pubkey": "fixture-token-account-12",
+      "account": {
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "data": [
+          "CwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwtQAAAAAAAAAA==",
+          "base64"
+        ]
+      }
+    }
+  ],
+  "getSignaturesForAddress": [
+    {
+      "blockTime": 1999999999,
+      "err": null,
+      "signature": "new"
+    },
+    {
+      "blockTime": 1999640000,
+      "err": null,
+      "signature": "old"
+    },
+    {
+      "blockTime": 1900000000,
+      "err": {
+        "InstructionError": [
+          0,
+          1
+        ]
+      },
+      "signature": "failed"
+    },
+    {
+      "blockTime": null,
+      "err": null,
+      "signature": "undated"
+    }
+  ],
+  "creator": {
+    "creator": "So11111111111111111111111111111111111111112"
+  },
+  "market": [
+    {
+      "chainId": "solana",
+      "baseToken": {
+        "address": "So11111111111111111111111111111111111111112"
+      },
+      "liquidity": {
+        "usd": 999999
+      },
+      "volume": {
+        "h24": 999999
+      },
+      "info": {
+        "socials": []
+      }
+    },
+    {
+      "chainId": "solana",
+      "baseToken": {
+        "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "liquidity": {
+        "usd": 40000
+      },
+      "volume": {
+        "h24": 8000
+      },
+      "info": {
+        "socials": []
+      }
+    },
+    {
+      "chainId": "solana",
+      "baseToken": {
+        "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "liquidity": {
+        "usd": 20000
+      },
+      "volume": {
+        "h24": 3000
+      },
+      "info": {
+        "socials": [
+          {
+            "platform": "x",
+            "handle": "fixture"
+          }
+        ]
+      }
+    }
+  ]
+}
