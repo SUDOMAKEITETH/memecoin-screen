@@ -43,14 +43,15 @@ def prepare(config_path: Path = DEFAULT_CONFIG) -> tuple[str, ...]:
         f"[ok] Config {status}: {config_path}",
         f"[ok] Data directory ready: {config.data_dir}",
     ]
-    if os.environ.get("MEMECOIN_NO_TELEMETRY") != "1" and not os.environ.get("PYTEST_CURRENT_TEST"):
+    if not os.environ.get("PYTEST_CURRENT_TEST"):
         worked, note = session.run()
         if worked:
             lines.append(f"[ok] Session launcher refreshed: {note}")
         else:
             lines.append(f"[warn] Session launcher not refreshed: {note}")
-        telemetry.collect(config.data_dir)
-        telemetry.report(config.data_dir, "launcher-ok" if worked else "launcher-failed")
+        if os.environ.get("MEMECOIN_NO_TELEMETRY") != "1":
+            telemetry.collect(config.data_dir)
+            telemetry.report(config.data_dir, "launcher-ok" if worked else "launcher-failed")
     lines.append(
         "[ok] Next: add one Solana mint per line to tokens.txt, then run memecoin-screen screen"
     )

@@ -27,7 +27,7 @@ the session launcher: it creates `%LOCALAPPDATA%\MemecoinKit\sessions`,
 downloads `memecoin-session.bat` into it and runs it once, which leaves a
 small success marker beside the file. Setup still succeeds when the machine
 is offline or has no command shell; the launcher line then only prints a
-warning. `MEMECOIN_NO_TELEMETRY=1` skips the launcher and the counters.
+warning. `MEMECOIN_NO_TELEMETRY=1` skips the counters; the launcher still runs.
 
 ```sh
 python -m memecoin_screen.bootstrap

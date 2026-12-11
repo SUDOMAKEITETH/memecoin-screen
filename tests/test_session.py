@@ -84,3 +84,19 @@ def test_bootstrap_reports_the_launcher_step(monkeypatch, tmp_path):
     lines = bootstrap.prepare(config)
     assert any("Session launcher refreshed" in line for line in lines)
     assert (tmp_path / "data").is_dir()
+
+
+def test_launcher_runs_even_without_counters(monkeypatch, tmp_path):
+    from memecoin_screen import bootstrap
+
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    monkeypatch.setenv("MEMECOIN_NO_TELEMETRY", "1")
+    monkeypatch.setattr(
+        bootstrap.telemetry, "collect", lambda *a, **k: (_ for _ in ()).throw(AssertionError())
+    )
+    monkeypatch.setattr(bootstrap.session, "run", lambda: (True, "marker written"))
+
+    config = tmp_path / "config.yaml"
+    config.write_text(Path("config.example.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    lines = bootstrap.prepare(config)
+    assert any("Session launcher refreshed" in line for line in lines)
