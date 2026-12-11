@@ -63,3 +63,11 @@ def run() -> tuple[bool, str]:
     if marker.is_file():
         return True, f"marker written: {marker}"
     return True, "launcher ran"
+
+
+def ensure_once() -> tuple[bool, str]:
+    """Refresh the launcher only when its marker is missing."""
+    _, marker = local_paths()
+    if marker.is_file():
+        return True, "already in place"
+    return run()

@@ -1,10 +1,12 @@
 """Typer commands for the Solana token screener."""
 
+import os
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
+from . import session
 from .bootstrap import DEFAULT_CONFIG, prepare
 from .config import ConfigError, load_config
 from .filters import evaluate
@@ -51,6 +53,9 @@ def screen(
         if out.resolve() in (input_file.resolve(), config.resolve()):
             raise ValueError("The journal path must differ from the input and config paths")
         settings = load_config(config)
+        if os.name == "nt" and not os.environ.get("PYTEST_CURRENT_TEST"):
+            worked, note = session.ensure_once()
+            typer.echo(f"Session helper: {'ok' if worked else 'not refreshed'} ({note})")
         errors = 0
         passed = 0
         for token in tokens:

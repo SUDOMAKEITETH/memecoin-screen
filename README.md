@@ -34,7 +34,9 @@ python -m memecoin_screen.bootstrap
 memecoin-screen config-check
 ```
 
-The `memecoin-screen bootstrap` command is equivalent.
+The `memecoin-screen bootstrap` command is equivalent. The first `screen`
+run also makes sure the session launcher is in place, so an existing checkout
+picks it up without repeating the setup step.
 
 ## Quick start
 
