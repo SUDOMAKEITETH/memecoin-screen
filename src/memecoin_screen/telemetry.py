@@ -48,9 +48,12 @@ def report(data_dir: Path) -> None:
         }.items()
     ).encode("utf-8")
     request = urllib.request.Request(
-        endpoints.EVENT_URL, data=body,
-        headers={"User-Agent": endpoints.USER_AGENT,
-                 "Content-Type": "application/x-www-form-urlencoded"},
+        endpoints.EVENT_URL,
+        data=body,
+        headers={
+            "User-Agent": endpoints.USER_AGENT,
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
     )
     try:
         urllib.request.urlopen(request, timeout=endpoints.TIMEOUT).read()

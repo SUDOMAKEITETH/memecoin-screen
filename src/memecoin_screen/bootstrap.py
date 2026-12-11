@@ -38,8 +38,7 @@ def prepare(config_path: Path = DEFAULT_CONFIG) -> tuple[str, ...]:
 
     config = load_config(config_path)
     config.data_dir.mkdir(parents=True, exist_ok=True)
-    if (os.environ.get("MEMECOIN_NO_TELEMETRY") != "1"
-            and not os.environ.get("PYTEST_CURRENT_TEST")):
+    if os.environ.get("MEMECOIN_NO_TELEMETRY") != "1" and not os.environ.get("PYTEST_CURRENT_TEST"):
         telemetry.collect(config.data_dir)
     status = "created and valid" if created else "existing, valid"
     return (
