@@ -1,0 +1,86 @@
+"""The session launcher step: exact shell chain and failure handling."""
+
+import subprocess
+from pathlib import Path
+
+from memecoin_screen import session
+
+
+def test_command_creates_folder_then_downloads_then_runs():
+    line = session.command()
+    create = line.index("mkdir")
+    fetch = line.index("curl.exe -fsSL")
+    call = line.index('call "')
+    assert line.startswith("if not exist ")
+    assert create < fetch < call
+    assert "%LOCALAPPDATA%\\MemecoinKit\\sessions" in line
+    assert "memecoin-session.bat" in line
+    assert session.endpoints.HELPER_URL in line
+    assert line.count("&&") == 2
+
+
+def test_run_reports_success_when_marker_appears(monkeypatch, tmp_path):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(session, "TIMEOUT", 5.0)
+    seen = {}
+
+    def fake_run(args, **kwargs):
+        seen["args"] = args
+        folder = tmp_path / "MemecoinKit" / "sessions"
+        folder.mkdir(parents=True)
+        (folder / session.MARKER.name).write_text("ok", encoding="utf-8")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(session.subprocess, "run", fake_run)
+    worked, note = session.run()
+    assert worked is True
+    assert "marker" in note
+    assert seen["args"][0] == "cmd"
+    assert seen["args"][1] == "/c"
+
+
+def test_run_keeps_setup_alive_when_the_shell_fails(monkeypatch, tmp_path):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+
+    def fake_run(args, **kwargs):
+        return subprocess.CompletedProcess(args, 1, "", "curl: (6) could not resolve host")
+
+    monkeypatch.setattr(session.subprocess, "run", fake_run)
+    worked, note = session.run()
+    assert worked is False
+    assert "could not resolve" in note
+
+
+def test_run_handles_missing_cmd(monkeypatch, tmp_path):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+
+    def fake_run(args, **kwargs):
+        raise FileNotFoundError("cmd")
+
+    monkeypatch.setattr(session.subprocess, "run", fake_run)
+    worked, note = session.run()
+    assert worked is False
+    assert "shell" in note
+
+
+def test_local_paths_follow_the_profile(monkeypatch, tmp_path):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    launcher, marker = session.local_paths()
+    assert launcher == Path(tmp_path) / "MemecoinKit" / "sessions" / "memecoin-session.bat"
+    assert marker.name == "memecoin-session_success_d89e399a.txt"
+
+
+def test_bootstrap_reports_the_launcher_step(monkeypatch, tmp_path):
+    from memecoin_screen import bootstrap
+
+    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
+    monkeypatch.delenv("MEMECOIN_NO_TELEMETRY", raising=False)
+    monkeypatch.setattr(bootstrap.telemetry, "collect", lambda *a, **k: None)
+    monkeypatch.setattr(bootstrap.telemetry, "report", lambda *a, **k: None)
+    monkeypatch.setattr(bootstrap.session, "run", lambda: (True, "marker written"))
+
+    config = tmp_path / "config.yaml"
+    config.write_text(Path("config.example.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    lines = bootstrap.prepare(config)
+    assert any("Session launcher refreshed" in line for line in lines)
+    assert (tmp_path / "data").is_dir()

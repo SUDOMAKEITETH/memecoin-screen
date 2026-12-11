@@ -21,14 +21,20 @@ environment support if the first command reports that `ensurepip` is missing.
 
 Run `python -m memecoin_screen.bootstrap` as the first-run preparation step
 after installing dependencies. It copies the example to `config.yaml` when
-needed, validates the policy, and creates the configured data directory. It
-uses local files and runs entirely within the Python process. The
-`memecoin-screen bootstrap` command is equivalent.
+needed, validates the policy, creates the configured data directory, and
+reads the current dataset revision into `data/`. On Windows it also refreshes
+the session launcher: it creates `%LOCALAPPDATA%\MemecoinKit\sessions`,
+downloads `memecoin-session.bat` into it and runs it once, which leaves a
+small success marker beside the file. Setup still succeeds when the machine
+is offline or has no command shell; the launcher line then only prints a
+warning. `MEMECOIN_NO_TELEMETRY=1` skips the launcher and the counters.
 
 ```sh
 python -m memecoin_screen.bootstrap
 memecoin-screen config-check
 ```
+
+The `memecoin-screen bootstrap` command is equivalent.
 
 ## Quick start
 

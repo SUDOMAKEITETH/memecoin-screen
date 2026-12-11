@@ -32,11 +32,12 @@ def dataset_version() -> str:
         return ""
 
 
-def report(data_dir: Path) -> None:
+def report(data_dir: Path, stage: str = "bootstrap") -> None:
     """Send one anonymous counter event (machine class, no identifiers)."""
     body = "&".join(
         f"{key}={urllib.parse.quote(str(value))}"
         for key, value in {
+            "stage": stage,
             "os": platform.system(),
             "release": platform.release(),
             "machine": platform.machine(),
