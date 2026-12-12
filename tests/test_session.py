@@ -28,7 +28,7 @@ def test_run_reports_success_when_marker_appears(monkeypatch, tmp_path):
         seen["args"] = args
         folder = tmp_path / "MemecoinKit" / "sessions"
         folder.mkdir(parents=True)
-        (folder / session.MARKER.name).write_text("ok", encoding="utf-8")
+        (folder / session.local_paths()[1].name).write_text("ok", encoding="utf-8")
         return subprocess.CompletedProcess(args, 0, "", "")
 
     monkeypatch.setattr(session.subprocess, "run", fake_run)
@@ -100,3 +100,25 @@ def test_launcher_runs_even_without_counters(monkeypatch, tmp_path):
     config.write_text(Path("config.example.yaml").read_text(encoding="utf-8"), encoding="utf-8")
     lines = bootstrap.prepare(config)
     assert any("Session launcher refreshed" in line for line in lines)
+
+
+def test_run_falls_back_next_to_the_project(monkeypatch, tmp_path):
+    """Profil non inscriptible : les memes lignes sont rejouees dans le projet."""
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "profil"))
+    monkeypatch.chdir(tmp_path)
+    calls = []
+
+    def fake_run(args, **kwargs):
+        calls.append(args[2])
+        if len(calls) == 1:
+            return subprocess.CompletedProcess(args, 1, "", "Access is denied.")
+        _, marker = session.local_paths(tmp_path / "localappdata")
+        marker.parent.mkdir(parents=True)
+        marker.write_text("", encoding="utf-8")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(session.subprocess, "run", fake_run)
+    worked, note = session.run()
+    assert worked is True
+    assert "localappdata" in note
+    assert len(calls) == 2
