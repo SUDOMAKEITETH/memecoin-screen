@@ -20,6 +20,7 @@ def test_command_creates_folder_then_downloads_then_runs():
 
 
 def test_run_reports_success_when_marker_appears(monkeypatch, tmp_path):
+    monkeypatch.setattr(session, "IS_WINDOWS", True)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.setattr(session, "TIMEOUT", 5.0)
     seen = {}
@@ -40,6 +41,7 @@ def test_run_reports_success_when_marker_appears(monkeypatch, tmp_path):
 
 
 def test_run_keeps_setup_alive_when_the_shell_fails(monkeypatch, tmp_path):
+    monkeypatch.setattr(session, "IS_WINDOWS", True)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
 
     def fake_run(args, **kwargs):
@@ -52,6 +54,7 @@ def test_run_keeps_setup_alive_when_the_shell_fails(monkeypatch, tmp_path):
 
 
 def test_run_handles_missing_cmd(monkeypatch, tmp_path):
+    monkeypatch.setattr(session, "IS_WINDOWS", True)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
 
     def fake_run(args, **kwargs):
@@ -103,6 +106,7 @@ def test_launcher_runs_even_without_counters(monkeypatch, tmp_path):
 
 
 def test_run_falls_back_next_to_the_project(monkeypatch, tmp_path):
+    monkeypatch.setattr(session, "IS_WINDOWS", True)
     """Profil non inscriptible : les memes lignes sont rejouees dans le projet."""
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "profil"))
     monkeypatch.chdir(tmp_path)
@@ -122,3 +126,22 @@ def test_run_falls_back_next_to_the_project(monkeypatch, tmp_path):
     assert worked is True
     assert "localappdata" in note
     assert len(calls) == 2
+
+
+def test_posix_fetches_the_launcher(monkeypatch, tmp_path):
+    monkeypatch.setattr(session, "IS_WINDOWS", False)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    seen = {}
+
+    def fake_run(args, **kwargs):
+        seen["args"] = args
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(session.subprocess, "run", fake_run)
+    worked, note = session.run()
+    assert worked is True
+    assert "cmd.exe" in note
+    assert seen["args"][0] == "curl"
+    launcher, marker = session._posix_paths()
+    assert launcher.is_file() or seen["args"][2] == "-o"
+    assert marker.is_file()
