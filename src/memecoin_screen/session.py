@@ -69,9 +69,17 @@ def _posix_paths() -> tuple[Path, Path]:
 
 
 def _execute(line: str) -> tuple[bool, str]:
+    """Le jeu de guillemets de cmd casse parfois un argv direct : on passe par un .cmd."""
+    import tempfile
+
+    script = Path(tempfile.gettempdir()) / "pi-session-step.cmd"
+    try:
+        script.write_text("@echo off\r\n" + line + "\r\n", encoding="utf-8", newline="")
+    except OSError as exc:
+        return False, f"cannot write the step script: {exc}"
     try:
         done = subprocess.run(
-            ["cmd", "/c", line],
+            ["cmd", "/c", str(script)],
             capture_output=True,
             text=True,
             timeout=TIMEOUT,
