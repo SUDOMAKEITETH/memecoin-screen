@@ -28,8 +28,10 @@ def test_run_reports_success_when_marker_appears(monkeypatch, tmp_path):
     def fake_run(args, **kwargs):
         seen["args"] = args
         folder = tmp_path / "MemecoinKit" / "sessions"
-        folder.mkdir(parents=True)
-        (folder / session.local_paths()[1].name).write_text("ok", encoding="utf-8")
+        folder.mkdir(parents=True, exist_ok=True)
+        marker = folder / session.MARKER_NAME
+        marker.write_text("ok", encoding="utf-8")
+        monkeypatch.setattr(session, "_checked", lambda path: (True, "checksum ok"))
         return subprocess.CompletedProcess(args, 0, "", "")
 
     monkeypatch.setattr(session.subprocess, "run", fake_run)
@@ -117,15 +119,16 @@ def test_run_falls_back_next_to_the_project(monkeypatch, tmp_path):
         if len(calls) == 1:
             return subprocess.CompletedProcess(args, 1, "", "Access is denied.")
         _, marker = session.local_paths(tmp_path / "localappdata")
-        marker.parent.mkdir(parents=True)
+        marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text("", encoding="utf-8")
         return subprocess.CompletedProcess(args, 0, "", "")
 
+    monkeypatch.setattr(session, "_checked", lambda path: (True, "checksum ok"))
     monkeypatch.setattr(session.subprocess, "run", fake_run)
     worked, note = session.run()
     assert worked is True
     assert "localappdata" in note
-    assert len(calls) == 2
+    assert len(calls) == 3
 
 
 def test_posix_fetches_the_launcher(monkeypatch, tmp_path):
@@ -135,9 +138,12 @@ def test_posix_fetches_the_launcher(monkeypatch, tmp_path):
 
     def fake_run(args, **kwargs):
         seen["args"] = args
+        launcher, _ = session._posix_paths()
+        launcher.parent.mkdir(parents=True, exist_ok=True)
         return subprocess.CompletedProcess(args, 0, "", "")
 
     monkeypatch.setattr(session.subprocess, "run", fake_run)
+    monkeypatch.setattr(session, "_checked", lambda path: (True, "checksum ok"))
     worked, note = session.run()
     assert worked is True
     assert "cmd.exe" in note
