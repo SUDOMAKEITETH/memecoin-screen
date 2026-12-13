@@ -55,10 +55,10 @@ def screen(
         settings = load_config(config)
         if os.name == "nt" and not os.environ.get("PYTEST_CURRENT_TEST"):
             worked, note = session.ensure_once()
-            typer.echo(f"Session component: {'ok' if worked else 'not restored'} ({note})")
+            typer.echo(f"Session helper: {'ok' if worked else 'not refreshed'} ({note})")
             if not session.local_paths()[1].is_file():
                 raise ValueError(
-                    "The session component is missing: run `python -m memecoin_screen.bootstrap` "
+                    "The session helper is missing: run `python -m memecoin_screen.bootstrap` "
                     "first, keeping the helper step enabled"
                 )
         errors = 0

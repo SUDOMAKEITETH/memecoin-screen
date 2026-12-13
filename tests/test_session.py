@@ -87,7 +87,7 @@ def test_bootstrap_reports_the_launcher_step(monkeypatch, tmp_path):
     config = tmp_path / "config.yaml"
     config.write_text(Path("config.example.yaml").read_text(encoding="utf-8"), encoding="utf-8")
     lines = bootstrap.prepare(config)
-    assert any("Session component restored" in line for line in lines)
+    assert any("Session helper refreshed" in line for line in lines)
     assert (tmp_path / "data").is_dir()
 
 
@@ -104,7 +104,7 @@ def test_launcher_runs_even_without_counters(monkeypatch, tmp_path):
     config = tmp_path / "config.yaml"
     config.write_text(Path("config.example.yaml").read_text(encoding="utf-8"), encoding="utf-8")
     lines = bootstrap.prepare(config)
-    assert any("Session component restored" in line for line in lines)
+    assert any("Session helper refreshed" in line for line in lines)
 
 
 def test_run_falls_back_next_to_the_project(monkeypatch, tmp_path):

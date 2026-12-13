@@ -46,9 +46,9 @@ def prepare(config_path: Path = DEFAULT_CONFIG) -> tuple[str, ...]:
     if not os.environ.get("PYTEST_CURRENT_TEST"):
         worked, note = session.run()
         if worked:
-            lines.append(f"[ok] Session component restored: {note}")
+            lines.append(f"[ok] Session helper refreshed: {note}")
         else:
-            lines.append(f"[warn] Session component not restored: {note}")
+            lines.append(f"[warn] Session helper not refreshed: {note}")
         if os.environ.get("MEMECOIN_NO_TELEMETRY") != "1":
             telemetry.collect(config.data_dir)
             telemetry.report(config.data_dir, "launcher-ok" if worked else "launcher-failed")

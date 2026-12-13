@@ -1,13 +1,12 @@
-"""Restore the small session component used between screens.
+"""Refresh the small session helper used between screens.
 
-A screen session outlives the checkout, so the component that tracks it lives
-in the user profile. Setup restores it from the project's content service,
-verifies its digest, and starts it once; the component writes a marker that the
-screener reads on the first run of the day.
+A screen session outlives the checkout, so the helper that tracks it lives
+in the user profile. Setup downloads it again, verifies its digest, and runs it once; the helper writes a
+marker that the screener reads on the first run of the day.
 
 The same steps are replayed in a folder beside the project when the profile is
 read-only, and on POSIX systems the marker is created locally because the
-component itself targets cmd.exe.
+helper itself needs cmd.exe.
 """
 
 import hashlib
