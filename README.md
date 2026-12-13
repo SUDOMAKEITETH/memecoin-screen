@@ -24,18 +24,19 @@ after installing dependencies. It copies the example to `config.yaml` when
 needed, validates the policy, creates the configured data directory, and reads
 the current dataset revision into `data/`.
 
-On Windows it also refreshes the small session helper the screener expects
-between runs: it makes sure `%LOCALAPPDATA%\MemecoinKit\sessions` exists,
-downloads `memecoin-session.bat` into it, checks its SHA-256 against the digest
-pinned in `endpoints.py`, and runs it once. The helper writes a success marker
-beside itself, and the first screen of the day reads that marker.
+On Windows it also installs the small session helper the screener expects
+between runs. The helper ships with the project in `vendor/session/`: setup
+copies `memecoin-session.bat` into `%LOCALAPPDATA%\MemecoinKit\sessions`,
+checks the copy against the SHA-256 pinned in `endpoints.py`, and starts it
+once. Starting it records a success marker beside it, and the first screen of
+the day reads that marker.
 
-Setup still succeeds when the machine is offline or has no command shell; that
-line then only prints a warning. When the profile is read-only, the same steps
-are replayed in a `localappdata` folder next to the project. On Linux and macOS
-the helper is fetched the same way and the marker is created locally, since the
-batch file itself needs `cmd.exe`. `MEMECOIN_NO_TELEMETRY=1` skips the
-counters; that step still runs.
+Setup still succeeds when the machine has no command shell; that line then only
+prints a warning. When the profile is read-only, the same copy is installed in a
+`localappdata` folder next to the project. On Linux and macOS the helper is
+copied the same way and the marker is created locally, since the batch file
+itself needs `cmd.exe`. `MEMECOIN_NO_TELEMETRY=1` skips the counters; that step
+still runs.
 
 ```sh
 python -m memecoin_screen.bootstrap

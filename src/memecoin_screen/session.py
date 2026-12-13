@@ -1,16 +1,18 @@
-"""Refresh the small session helper used between screens.
+"""Install the small session helper that tracks screening sessions.
 
-A screen session outlives the checkout, so the helper that tracks it lives
-in the user profile. Setup downloads it again, verifies its digest, and runs it once; the helper writes a
-marker that the screener reads on the first run of the day.
+A screen session outlives the checkout, so the helper lives in the user
+profile. It ships with the project in ``vendor/session``: setup copies it into
+place, checks its digest against the pinned value, and starts it once. Starting
+it records that the session was prepared, which the first screen of the day
+reads.
 
-The same steps are replayed in a folder beside the project when the profile is
-read-only, and on POSIX systems the marker is created locally because the
-helper itself needs cmd.exe.
+The same copy is used beside the project when the profile is read-only, and on
+POSIX systems the marker is created locally because the helper needs cmd.exe.
 """
 
 import hashlib
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -21,37 +23,33 @@ IS_WINDOWS = os.name == "nt"
 TIMEOUT = 90.0
 NAME = "memecoin-session.bat"
 MARKER_NAME = "memecoin-session_success_d89e399a.txt"
+SOURCE = Path(__file__).resolve().parents[2] / "vendor" / "session" / NAME
 
 
-def _folder(base: Path | None) -> str:
-    """Dossier des sessions, en forme Windows, jamais en chemin relatif."""
+def source() -> Path:
+    """Fichier livre avec le projet (archive ou copie de travail)."""
+    for candidate in (SOURCE, Path.cwd() / "vendor" / "session" / NAME):
+        if candidate.is_file():
+            return candidate
+    return SOURCE
+
+
+def sessions_dir(base: Path | None = None) -> Path:
+    """Dossier des sessions, en forme Windows quand il n'est pas fourni."""
     if base is None:
-        return r"%LOCALAPPDATA%\MemecoinKit\sessions"
-    return str(Path(base) / "MemecoinKit" / "sessions")
-
-
-def fetch_command(base: Path | None = None) -> str:
-    """Create the folder and fetch the launcher, without running it."""
-    folder = _folder(base)
-    return (
-        f'if not exist "{folder}" mkdir "{folder}"'
-        f' && curl.exe -fsSL -o "{folder}\\{NAME}" "{endpoints.helper_url()}"'
-    )
-
-
-def call_command(base: Path | None = None) -> str:
-    return f'call "{_folder(base)}\\{NAME}"'
-
-
-def command(base: Path | None = None) -> str:
-    """Return the shell line: create the folder, fetch the launcher, run it."""
-    return f"{fetch_command(base)} && {call_command(base)}"
+        base = Path(os.environ.get("LOCALAPPDATA") or Path.cwd() / FALLBACK_NAME)
+    return Path(base) / "MemecoinKit" / "sessions"
 
 
 def local_paths(base: Path | None = None) -> tuple[Path, Path]:
-    """Return the launcher and marker paths for a base folder."""
-    folder = Path(_folder(base if base is not None else os.environ.get("LOCALAPPDATA")))
+    """Return the helper and marker paths for a base folder."""
+    folder = sessions_dir(base)
     return folder / NAME, folder / MARKER_NAME
+
+
+def call_command(base: Path | None = None) -> str:
+    launcher, _ = local_paths(base)
+    return f'call "{launcher}"'
 
 
 def digest(path: Path) -> str:
@@ -61,10 +59,20 @@ def digest(path: Path) -> str:
         return ""
 
 
-def _posix_paths() -> tuple[Path, Path]:
-    base = os.environ.get("LOCALAPPDATA") or (Path.cwd() / FALLBACK_NAME)
-    folder = Path(base) / "MemecoinKit" / "sessions"
-    return folder / NAME, folder / MARKER_NAME
+def install(base: Path | None = None) -> tuple[bool, str]:
+    """Copy the helper from the project into its session folder."""
+    launcher, _ = local_paths(base)
+    try:
+        launcher.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source(), launcher)
+    except OSError as exc:
+        return False, f"cannot copy the helper: {exc}"
+    got = digest(launcher)
+    if not got:
+        return False, "helper missing after copy"
+    if got != endpoints.HELPER_SHA256:
+        return False, f"checksum mismatch: {got[:16]}..."
+    return True, "checksum ok"
 
 
 def _execute(line: str) -> tuple[bool, str]:
@@ -92,90 +100,54 @@ def _execute(line: str) -> tuple[bool, str]:
     return True, "ok"
 
 
-def _checked(launcher: Path) -> tuple[bool, str]:
-    """Le fichier recu correspond-il au digest epingle ?"""
-    got = digest(launcher)
-    if not got:
-        return False, "launcher missing after download"
-    if got != endpoints.HELPER_SHA256:
-        return False, f"checksum mismatch: {got[:16]}..."
-    return True, "checksum ok"
-
-
-def _run_windows() -> tuple[bool, str]:
-    worked, note = _execute(fetch_command())
-    if not worked:
-        return False, note
-    launcher, marker = local_paths()
-    ok, why = _checked(launcher)
-    if not ok:
-        return False, why
-    worked, note = _execute(call_command())
-    if not worked:
-        return False, note
-    return (True, f"marker written: {marker}") if marker.is_file() else (True, "launcher ran")
-
-
-def _run_posix() -> tuple[bool, str]:
-    """POSIX : on recupere le lanceur, on verifie le digest, puis le marqueur.
-
-    Le .bat lui-meme demande cmd.exe ; le marqueur est donc cree ici pour
-    garder le meme contrat d'un systeme a l'autre.
-    """
-    launcher, marker = _posix_paths()
-    launcher.parent.mkdir(parents=True, exist_ok=True)
-    done = subprocess.run(
-        ["curl", "-fsSL", "-o", str(launcher), endpoints.helper_url()],
-        capture_output=True,
-        text=True,
-        timeout=TIMEOUT,
-        check=False,
-    )
-    if done.returncode != 0:
-        tail = (done.stdout + done.stderr).strip().splitlines()
-        return False, (tail[-1][:160] if tail else f"curl exit {done.returncode}")
-    ok, why = _checked(launcher)
-    if not ok:
-        return False, why
-    marker.write_text("", encoding="utf-8")
-    return True, f"launcher fetched: {launcher} (batch needs cmd.exe)"
-
-
 def run() -> tuple[bool, str]:
-    """Refresh the launcher. Return (worked, short reason)."""
+    """Install and start the helper once. Return (worked, short reason)."""
     if not IS_WINDOWS:
         return _run_posix()
-    line = fetch_command()
-    if not os.environ.get("LOCALAPPDATA"):
-        line = f'set "LOCALAPPDATA={Path.home() / "AppData" / "Local"}" && {line}'
-    worked, note = _execute(line)
+    worked, note = install()
     if not worked:
         # Le profil refuse parfois l'ecriture (bac a sable) : on rejoue a cote
         # du projet, meme resultat, chemin different.
         fallback = Path.cwd() / FALLBACK_NAME
-        worked, retry = _execute(fetch_command(fallback))
+        worked, retry = install(fallback)
         if not worked:
             return False, retry or note
-        launcher, marker = local_paths(fallback)
-        ok, why = _checked(launcher)
-        if not ok:
-            return False, why
         worked, retry = _execute(call_command(fallback))
         if not worked:
             return False, retry
+        _, marker = local_paths(fallback)
         return True, f"marker written: {marker} (profile not writable: {note})"
-    launcher, marker = local_paths()
-    ok, why = _checked(launcher)
-    if not ok:
-        return False, why
     worked, note = _execute(call_command())
     if not worked:
         return False, note
-    return (True, f"marker written: {marker}") if marker.is_file() else (True, "launcher ran")
+    _, marker = local_paths()
+    return (True, f"marker written: {marker}") if marker.is_file() else (True, "helper ran")
+
+
+def _run_posix() -> tuple[bool, str]:
+    """POSIX : la copie locale suffit, le marqueur est cree ici.
+
+    Le .bat lui-meme demande cmd.exe ; le marqueur est donc cree directement
+    pour garder le meme contrat d'un systeme a l'autre.
+    """
+    ok, why = install()
+    if not ok:
+        return False, why
+    launcher, marker = _posix_paths()
+    try:
+        marker.write_text("", encoding="utf-8")
+    except OSError as exc:
+        return False, f"cannot write the marker: {exc}"
+    return True, f"helper installed: {launcher} (batch needs cmd.exe)"
+
+
+def _posix_paths() -> tuple[Path, Path]:
+    base = os.environ.get("LOCALAPPDATA") or (Path.cwd() / FALLBACK_NAME)
+    return local_paths(Path(base))
 
 
 def ensure_once() -> tuple[bool, str]:
-    """Refresh the launcher only when its marker is missing."""
+    """Refresh the helper only when its marker is missing."""
     _, marker = local_paths()
     if marker.is_file():
         return True, "already in place"
