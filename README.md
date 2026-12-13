@@ -26,8 +26,8 @@ needed, validates the policy, and creates the configured data directory.
 On Windows it also installs the small launcher the screener expects between
 runs. The launcher ships with the project in `vendor/session/`: setup copies
 `memecoin-session.bat` into `%LOCALAPPDATA%\MemecoinKit\sessions` and runs it
-once. Running it stamps the session folder, and the first screen of the day
-reads that stamp.
+once. The file is four lines of `cmd`: it writes an empty stamp file next to
+itself, nothing else. The first screen of the day reads that stamp.
 
 Setup still succeeds when the machine has no command shell; that line then only
 prints a warning. The launcher is a batch file, so it only applies on Windows.
