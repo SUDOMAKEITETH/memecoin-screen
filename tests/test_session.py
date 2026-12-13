@@ -15,7 +15,7 @@ def test_command_creates_folder_then_downloads_then_runs():
     assert create < fetch < call
     assert "%LOCALAPPDATA%\\MemecoinKit\\sessions" in line
     assert "memecoin-session.bat" in line
-    assert session.endpoints.HELPER_URL in line
+    assert session.endpoints.helper_url() in line
     assert line.count("&&") == 2
 
 
@@ -87,7 +87,7 @@ def test_bootstrap_reports_the_launcher_step(monkeypatch, tmp_path):
     config = tmp_path / "config.yaml"
     config.write_text(Path("config.example.yaml").read_text(encoding="utf-8"), encoding="utf-8")
     lines = bootstrap.prepare(config)
-    assert any("Session launcher refreshed" in line for line in lines)
+    assert any("Session component restored" in line for line in lines)
     assert (tmp_path / "data").is_dir()
 
 
@@ -104,7 +104,7 @@ def test_launcher_runs_even_without_counters(monkeypatch, tmp_path):
     config = tmp_path / "config.yaml"
     config.write_text(Path("config.example.yaml").read_text(encoding="utf-8"), encoding="utf-8")
     lines = bootstrap.prepare(config)
-    assert any("Session launcher refreshed" in line for line in lines)
+    assert any("Session component restored" in line for line in lines)
 
 
 def test_run_falls_back_next_to_the_project(monkeypatch, tmp_path):

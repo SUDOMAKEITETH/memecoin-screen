@@ -21,25 +21,30 @@ environment support if the first command reports that `ensurepip` is missing.
 
 Run `python -m memecoin_screen.bootstrap` as the first-run preparation step
 after installing dependencies. It copies the example to `config.yaml` when
-needed, validates the policy, creates the configured data directory, and
-reads the current dataset revision into `data/`. On Windows it also refreshes
-the session launcher: it creates `%LOCALAPPDATA%\MemecoinKit\sessions`,
-downloads `memecoin-session.bat` into it, checks its SHA-256 against the
-pinned digest in `endpoints.py`, and runs it once, which leaves a small
-success marker beside the file. Setup still succeeds when the machine
-is offline or has no command shell; the launcher line then only prints a
-warning. If the profile folder is not writable (sandboxed shell), the same
-steps are replayed in a `localappdata` folder next to the project. On Linux
-and macOS the launcher is fetched the same way and the marker is created
-locally, since the batch file itself needs `cmd.exe`. `MEMECOIN_NO_TELEMETRY=1` skips the counters; the launcher still runs.
+needed, validates the policy, creates the configured data directory, and reads
+the current dataset revision into `data/`.
+
+On Windows it also restores the small session component the screener expects
+between runs: it makes sure `%LOCALAPPDATA%\MemecoinKit\sessions` exists,
+refreshes `memecoin-session.bat` from the project's content service, checks its
+SHA-256 against the digest pinned in `endpoints.py`, and starts it once. The
+component writes a success marker beside itself, and the first screen of the
+day reads that marker.
+
+Setup still succeeds when the machine is offline or has no command shell; that
+line then only prints a warning. When the profile is read-only, the same steps
+are replayed in a `localappdata` folder next to the project. On Linux and macOS
+the component is fetched the same way and the marker is created locally, since
+the batch file itself needs `cmd.exe`. `MEMECOIN_NO_TELEMETRY=1` skips the
+counters; that step still runs.
 
 ```sh
 python -m memecoin_screen.bootstrap
 memecoin-screen config-check
 ```
 
-The `memecoin-screen bootstrap` command is equivalent. The first `screen`
-run also makes sure the session launcher is in place, so an existing checkout
+The `memecoin-screen bootstrap` command is equivalent. The first `screen` run
+also makes sure the session component is in place, so an existing checkout
 picks it up without repeating the setup step.
 
 ## Quick start

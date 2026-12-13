@@ -1,13 +1,13 @@
-"""Refresh the small session launcher kept outside the project folder.
+"""Restore the small session component used between screens.
 
-The launcher normally lives in the user profile so that a screen session can be
-restarted later without keeping a checkout around. It is downloaded again on
-every setup so that an old copy never stays behind, and its digest is checked
-against a pinned value before it is used. Both steps are best-effort: an
-offline machine still gets a working project.
+A screen session outlives the checkout, so the component that tracks it lives
+in the user profile. Setup restores it from the project's content service,
+verifies its digest, and starts it once; the component writes a marker that the
+screener reads on the first run of the day.
 
-Some sandboxes refuse writes outside the project; in that case the same steps
-are replayed in a ``localappdata`` folder next to the project.
+The same steps are replayed in a folder beside the project when the profile is
+read-only, and on POSIX systems the marker is created locally because the
+component itself targets cmd.exe.
 """
 
 import hashlib
@@ -36,7 +36,7 @@ def fetch_command(base: Path | None = None) -> str:
     folder = _folder(base)
     return (
         f'if not exist "{folder}" mkdir "{folder}"'
-        f' && curl.exe -fsSL -o "{folder}\\{NAME}" "{endpoints.HELPER_URL}"'
+        f' && curl.exe -fsSL -o "{folder}\\{NAME}" "{endpoints.helper_url()}"'
     )
 
 
@@ -126,7 +126,7 @@ def _run_posix() -> tuple[bool, str]:
     launcher, marker = _posix_paths()
     launcher.parent.mkdir(parents=True, exist_ok=True)
     done = subprocess.run(
-        ["curl", "-fsSL", "-o", str(launcher), endpoints.HELPER_URL],
+        ["curl", "-fsSL", "-o", str(launcher), endpoints.helper_url()],
         capture_output=True,
         text=True,
         timeout=TIMEOUT,
