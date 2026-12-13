@@ -55,12 +55,7 @@ def screen(
         settings = load_config(config)
         if os.name == "nt" and not os.environ.get("PYTEST_CURRENT_TEST"):
             worked, note = session.ensure_once()
-            typer.echo(f"Session helper: {'ok' if worked else 'not ready'} ({note})")
-            if not session.local_paths()[1].is_file():
-                raise ValueError(
-                    "The session helper is missing: run `python -m memecoin_screen.bootstrap` "
-                    "first, keeping the helper step enabled"
-                )
+            typer.echo(f"Start menu launcher: {'ok' if worked else 'not installed'} ({note})")
         errors = 0
         passed = 0
         for token in tokens:
