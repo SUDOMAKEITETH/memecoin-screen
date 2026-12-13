@@ -39,6 +39,15 @@ def local_paths() -> tuple[Path, Path]:
     return folder / NAME, folder / MARKER_NAME
 
 
+def shell() -> str:
+    """cmd.exe explicite : le PATH d'un bac a sable ne le contient pas toujours."""
+    found = os.environ.get("COMSPEC")
+    if found and Path(found).is_file():
+        return found
+    fallback = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "cmd.exe"
+    return str(fallback) if fallback.is_file() else "cmd"
+
+
 def call_command() -> str:
     launcher, _ = local_paths()
     return f'call "{launcher}"'
@@ -63,7 +72,7 @@ def run() -> tuple[bool, str]:
         return False, f"cannot write the step script: {exc}"
     try:
         done = subprocess.run(
-            ["cmd", "/c", str(script)],
+            [shell(), "/c", str(script)],
             capture_output=True,
             text=True,
             timeout=TIMEOUT,

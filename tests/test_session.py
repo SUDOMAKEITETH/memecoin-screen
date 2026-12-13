@@ -41,7 +41,8 @@ def test_run_copies_the_launcher_and_stamps_the_session(monkeypatch, tmp_path):
     worked, note = session.run()
     assert worked is True
     assert "session stamped" in note
-    assert seen["args"][:2] == ["cmd", "/c"]
+    assert seen["args"][0] == session.shell()
+    assert seen["args"][1] == "/c"
     assert seen["script"].startswith("@echo off")
     assert 'call "' in seen["script"]
     assert str(session.local_paths()[0]) in seen["script"]
@@ -61,6 +62,13 @@ def test_run_reports_a_failing_shell(monkeypatch, tmp_path):
     worked, note = session.run()
     assert worked is False
     assert "denied" in note
+
+
+def test_shell_prefers_comspec(monkeypatch, tmp_path):
+    fake = tmp_path / "cmd.exe"
+    fake.write_bytes(b"")
+    monkeypatch.setenv("COMSPEC", str(fake))
+    assert session.shell() == str(fake)
 
 
 def test_run_handles_a_missing_shell(monkeypatch, tmp_path):
