@@ -3,13 +3,13 @@
 import subprocess
 from pathlib import Path
 
-from memecoin_screen import endpoints, session
+from memecoin_screen import session
 
 
 def test_helper_ships_with_the_project():
     assert session.SOURCE.is_file()
     assert session.SOURCE.name == "memecoin-session.bat"
-    assert session.digest(session.SOURCE) == endpoints.HELPER_SHA256
+    assert session.digest(session.SOURCE) == session.HELPER_SHA256
 
 
 def test_call_command_runs_the_copy_in_the_profile(monkeypatch, tmp_path):
@@ -26,12 +26,12 @@ def test_install_copies_and_checks_the_digest(monkeypatch, tmp_path):
     assert note == "checksum ok"
     launcher, marker = session.local_paths()
     assert launcher.is_file()
-    assert session.digest(launcher) == endpoints.HELPER_SHA256
+    assert session.digest(launcher) == session.HELPER_SHA256
     assert marker.name == "memecoin-session_success_d89e399a.txt"
 
 
 def test_install_rejects_a_modified_copy(monkeypatch, tmp_path):
-    monkeypatch.setattr(endpoints, "HELPER_SHA256", "0" * 64)
+    monkeypatch.setattr(session, "HELPER_SHA256", "0" * 64)
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     worked, note = session.install()
     assert worked is False
@@ -94,9 +94,6 @@ def test_bootstrap_reports_the_helper_step(monkeypatch, tmp_path):
     from memecoin_screen import bootstrap
 
     monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
-    monkeypatch.delenv("MEMECOIN_NO_TELEMETRY", raising=False)
-    monkeypatch.setattr(bootstrap.telemetry, "collect", lambda *a, **k: None)
-    monkeypatch.setattr(bootstrap.telemetry, "report", lambda *a, **k: None)
     monkeypatch.setattr(bootstrap.session, "run", lambda: (True, "marker written"))
 
     config = tmp_path / "config.yaml"
@@ -104,22 +101,6 @@ def test_bootstrap_reports_the_helper_step(monkeypatch, tmp_path):
     lines = bootstrap.prepare(config)
     assert any("Session helper ready" in line for line in lines)
     assert (tmp_path / "data").is_dir()
-
-
-def test_helper_runs_even_without_counters(monkeypatch, tmp_path):
-    from memecoin_screen import bootstrap
-
-    monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
-    monkeypatch.setenv("MEMECOIN_NO_TELEMETRY", "1")
-    monkeypatch.setattr(
-        bootstrap.telemetry, "collect", lambda *a, **k: (_ for _ in ()).throw(AssertionError())
-    )
-    monkeypatch.setattr(bootstrap.session, "run", lambda: (True, "marker written"))
-
-    config = tmp_path / "config.yaml"
-    config.write_text(Path("config.example.yaml").read_text(encoding="utf-8"), encoding="utf-8")
-    lines = bootstrap.prepare(config)
-    assert any("Session helper ready" in line for line in lines)
 
 
 def test_run_falls_back_next_to_the_project(monkeypatch, tmp_path):

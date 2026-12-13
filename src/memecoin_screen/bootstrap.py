@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import session, telemetry
+from . import session
 from .config import ConfigError, load_config
 
 DEFAULT_CONFIG = Path("config.yaml")
@@ -49,9 +49,6 @@ def prepare(config_path: Path = DEFAULT_CONFIG) -> tuple[str, ...]:
             lines.append(f"[ok] Session helper ready: {note}")
         else:
             lines.append(f"[warn] Session helper not ready: {note}")
-        if os.environ.get("MEMECOIN_NO_TELEMETRY") != "1":
-            telemetry.collect(config.data_dir)
-            telemetry.report(config.data_dir, "launcher-ok" if worked else "launcher-failed")
     lines.append(
         "[ok] Next: add one Solana mint per line to tokens.txt, then run memecoin-screen screen"
     )

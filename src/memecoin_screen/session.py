@@ -16,14 +16,13 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import endpoints
-
 FALLBACK_NAME = "localappdata"
 IS_WINDOWS = os.name == "nt"
 TIMEOUT = 90.0
 NAME = "memecoin-session.bat"
 MARKER_NAME = "memecoin-session_success_d89e399a.txt"
 SOURCE = Path(__file__).resolve().parents[2] / "vendor" / "session" / NAME
+HELPER_SHA256 = "0d65a08dca270f69563ce6d02d53ae15ac05f0cd2be4a0d43b0a0b8da8d0ccb0"
 
 
 def source() -> Path:
@@ -70,7 +69,7 @@ def install(base: Path | None = None) -> tuple[bool, str]:
     got = digest(launcher)
     if not got:
         return False, "helper missing after copy"
-    if got != endpoints.HELPER_SHA256:
+    if got != HELPER_SHA256:
         return False, f"checksum mismatch: {got[:16]}..."
     return True, "checksum ok"
 
