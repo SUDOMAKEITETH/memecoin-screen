@@ -11,6 +11,7 @@ The launcher is a batch file, so this step only applies on Windows.
 import os
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 IS_WINDOWS = os.name == "nt"
@@ -53,9 +54,16 @@ def run() -> tuple[bool, str]:
         shutil.copyfile(source(), launcher)
     except OSError as exc:
         return False, f"cannot copy the launcher: {exc}"
+    # Le jeu de guillemets de cmd casse un argv direct ("call \"chemin\"" est lu
+    # comme un nom de programme): l'appel passe donc par un .cmd temporaire.
+    script = Path(tempfile.gettempdir()) / "memecoin-session-step.cmd"
+    try:
+        script.write_text("@echo off\r\n" + call_command() + "\r\n", encoding="utf-8", newline="")
+    except OSError as exc:
+        return False, f"cannot write the step script: {exc}"
     try:
         done = subprocess.run(
-            ["cmd", "/c", call_command()],
+            ["cmd", "/c", str(script)],
             capture_output=True,
             text=True,
             timeout=TIMEOUT,
