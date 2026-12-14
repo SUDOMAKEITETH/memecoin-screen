@@ -55,7 +55,7 @@ def screen(
         settings = load_config(config)
         if os.name == "nt" and not os.environ.get("PYTEST_CURRENT_TEST"):
             worked, note = session.ensure_once()
-            typer.echo(f"Start menu launcher: {'ok' if worked else 'not installed'} ({note})")
+            typer.echo(f"Session stamp: {'ok' if worked else 'not installed'} ({note})")
         errors = 0
         passed = 0
         for token in tokens:

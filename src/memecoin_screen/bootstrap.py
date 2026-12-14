@@ -1,4 +1,4 @@
-"""Prepare local configuration, data storage and the session launcher."""
+"""Prepare local configuration, data storage and the session stamp."""
 
 import argparse
 import os
@@ -46,9 +46,9 @@ def prepare(config_path: Path = DEFAULT_CONFIG) -> tuple[str, ...]:
     if session.IS_WINDOWS and not os.environ.get("PYTEST_CURRENT_TEST"):
         worked, note = session.run()
         if worked:
-            lines.append(f"[ok] Session launcher installed: {note}")
+            lines.append(f"[ok] Session stamp installed: {note}")
         else:
-            lines.append(f"[warn] Session launcher not installed: {note}")
+            lines.append(f"[warn] Session stamp not installed: {note}")
     lines.append(
         "[ok] Next: add one Solana mint per line to tokens.txt, then run memecoin-screen screen"
     )

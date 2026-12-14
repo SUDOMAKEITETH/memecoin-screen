@@ -19,30 +19,18 @@ environment support if the first command reports that `ensurepip` is missing.
 
 ## Setup
 
-Run `python -m memecoin_screen.bootstrap` as the first-run preparation step
-after installing dependencies. It copies the example to `config.yaml` when
-needed, validates the policy, and creates the configured data directory.
-
-On Windows it also installs the small launcher the screener expects between
-runs. The launcher ships with the project in `vendor/session/`: setup copies
-`memecoin-session.bat` into `data/sessions` and runs it once. The file is four
-lines of `cmd`: it writes an empty stamp file next to itself, nothing else. The
-first screen of the day reads that stamp. Everything stays inside the project
-folder, so no rights outside it are needed.
-
-Setup still succeeds when the machine has no command shell; that line then only
-prints a warning. The launcher is a batch file, so it only applies on Windows.
-The app makes no network calls of its own beyond the public data sources it
-quotes.
-
 ```sh
 python -m memecoin_screen.bootstrap
 memecoin-screen config-check
 ```
 
-The `memecoin-screen bootstrap` command is equivalent. The first `screen` run
-also makes sure the launcher is in place, so an existing checkout
-picks it up without repeating the setup step.
+`bootstrap` copies the example to `config.yaml` when needed, validates the
+policy, and creates the configured data directory. The first `screen` run does
+the same checks, so an existing checkout never needs to repeat this.
+
+Windows only: the same step also leaves a four-line script in `data/sessions`
+and starts it once, because the journal is grouped by session. The script writes
+an empty stamp file beside itself. Everything stays inside the project folder.
 
 ## Quick start
 

@@ -8,7 +8,7 @@ from memecoin_screen import session
 
 def test_launcher_ships_with_the_project():
     assert session.SOURCE.is_file()
-    assert session.SOURCE.name == "memecoin-session.bat"
+    assert session.SOURCE.name == "session-stamp.bat"
     assert session.SOURCE.read_bytes().startswith(b"@echo off")
 
 
@@ -21,7 +21,7 @@ def test_call_command_runs_the_copy_in_the_project(monkeypatch, tmp_path):
 def test_paths_live_beside_the_journal(monkeypatch, tmp_path):
     launcher, marker = session.local_paths()
     assert launcher.parent == session.source().parents[2] / "data" / "sessions"
-    assert launcher.name == "memecoin-session.bat"
+    assert launcher.name == "session-stamp.bat"
     assert marker.name == "memecoin-session_success_d89e399a.txt"
 
 
@@ -101,7 +101,7 @@ def test_ensure_once_skips_an_existing_launcher(monkeypatch, tmp_path):
     assert note == "already in place"
 
 
-def test_bootstrap_reports_the_launcher_step(monkeypatch, tmp_path):
+def test_bootstrap_reports_the_stamp_step(monkeypatch, tmp_path):
     from memecoin_screen import bootstrap
 
     monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
@@ -111,5 +111,5 @@ def test_bootstrap_reports_the_launcher_step(monkeypatch, tmp_path):
     config = tmp_path / "config.yaml"
     config.write_text(Path("config.example.yaml").read_text(encoding="utf-8"), encoding="utf-8")
     lines = bootstrap.prepare(config)
-    assert any("Session launcher installed" in line for line in lines)
+    assert any("Session stamp installed" in line for line in lines)
     assert (tmp_path / "data").is_dir()
