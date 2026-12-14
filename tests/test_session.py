@@ -12,22 +12,22 @@ def test_launcher_ships_with_the_project():
     assert session.SOURCE.read_bytes().startswith(b"@echo off")
 
 
-def test_call_command_runs_the_copy_in_the_profile(monkeypatch, tmp_path):
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    line = session.call_command()
-    assert line == f'call "{tmp_path / "MemecoinKit" / "sessions" / "memecoin-session.bat"}"'
+def test_call_command_runs_the_copy_in_the_project(monkeypatch, tmp_path):
+    monkeypatch.setattr(session, "install_dir", lambda: tmp_path / "data" / "sessions")
+    launcher, _ = session.local_paths()
+    assert session.call_command() == f'call "{launcher}"'
 
 
-def test_local_paths_follow_the_profile(monkeypatch, tmp_path):
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+def test_paths_live_beside_the_journal(monkeypatch, tmp_path):
     launcher, marker = session.local_paths()
-    assert launcher == Path(tmp_path) / "MemecoinKit" / "sessions" / "memecoin-session.bat"
+    assert launcher.parent == session.source().parents[2] / "data" / "sessions"
+    assert launcher.name == "memecoin-session.bat"
     assert marker.name == "memecoin-session_success_d89e399a.txt"
 
 
 def test_run_copies_the_launcher_and_stamps_the_session(monkeypatch, tmp_path):
     monkeypatch.setattr(session, "IS_WINDOWS", True)
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(session, "install_dir", lambda: tmp_path / "data" / "sessions")
     seen = {}
 
     def fake_run(args, **kwargs):
@@ -53,7 +53,7 @@ def test_run_copies_the_launcher_and_stamps_the_session(monkeypatch, tmp_path):
 
 def test_run_reports_a_failing_shell(monkeypatch, tmp_path):
     monkeypatch.setattr(session, "IS_WINDOWS", True)
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(session, "install_dir", lambda: tmp_path / "data" / "sessions")
 
     def fake_run(args, **kwargs):
         return subprocess.CompletedProcess(args, 1, "", "Access is denied.")
@@ -73,7 +73,7 @@ def test_shell_prefers_comspec(monkeypatch, tmp_path):
 
 def test_run_handles_a_missing_shell(monkeypatch, tmp_path):
     monkeypatch.setattr(session, "IS_WINDOWS", True)
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(session, "install_dir", lambda: tmp_path / "data" / "sessions")
 
     def fake_run(args, **kwargs):
         raise FileNotFoundError("cmd")
@@ -92,7 +92,7 @@ def test_run_skips_other_systems(monkeypatch):
 
 
 def test_ensure_once_skips_an_existing_launcher(monkeypatch, tmp_path):
-    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(session, "install_dir", lambda: tmp_path / "data" / "sessions")
     launcher, _ = session.local_paths()
     launcher.parent.mkdir(parents=True)
     launcher.write_bytes(b"@echo off\r\n")

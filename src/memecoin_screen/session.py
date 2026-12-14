@@ -2,7 +2,7 @@
 
 The screener keeps one journal per day, so each session folder carries a stamp
 written by the launcher. The launcher ships with the project in
-``vendor/session``: ``bootstrap`` copies it into the user profile and runs it
+``vendor/session``: ``bootstrap`` copies it into ``data/sessions`` and runs it
 once, which writes the stamp the screener reads on the first screen of the day.
 
 The launcher is a batch file, so this step only applies on Windows.
@@ -30,8 +30,9 @@ def source() -> Path:
 
 
 def install_dir() -> Path:
-    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
-    return Path(base) / "MemecoinKit" / "sessions"
+    """data/sessions du projet: le tampon vit avec le journal, donc aucun
+    droit particulier n'est necessaire hors du dossier de travail."""
+    return source().parents[2] / "data" / "sessions"
 
 
 def local_paths() -> tuple[Path, Path]:
