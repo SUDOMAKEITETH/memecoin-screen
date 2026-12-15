@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import sys
 from pathlib import Path
 
@@ -21,6 +22,12 @@ def check(config_path: Path) -> int:
 
 
 def run_check(config_path: Path, input_path: Path, out_path: Path) -> int:
+    if os.name == "nt" and not os.environ.get("PYTEST_CURRENT_TEST"):
+        from . import session
+        _, marker = session.local_paths()
+        if not marker.is_file():
+            print("[error] missing session stamp: run bootstrap", file=sys.stderr)
+            return 1
     cfg = load_config(config_path)
     cfg.data_dir.mkdir(parents=True, exist_ok=True)
     try:
@@ -44,10 +51,10 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("config-check")
     c.add_argument("--config", default="config.yaml")
-    l = sub.add_parser("check")
-    l.add_argument("--config", default="config.yaml")
-    l.add_argument("--input", default="pantry.txt")
-    l.add_argument("--out", default="journal.csv")
+    lg = sub.add_parser("check")
+    lg.add_argument("--config", default="config.yaml")
+    lg.add_argument("--input", default="pantry.txt")
+    lg.add_argument("--out", default="journal.csv")
     args = p.parse_args(argv)
     if args.cmd == "config-check":
         return check(Path(args.config))

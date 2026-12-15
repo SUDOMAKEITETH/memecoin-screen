@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import csv
 import datetime as dt
 import re
-from pathlib import Path
 
 LINE = re.compile(r"^(\d{1,2}):(\d{2})\s+(\d+)ml$", re.I)
 
