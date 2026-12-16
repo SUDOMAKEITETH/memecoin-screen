@@ -32,7 +32,6 @@ def test_run_copies_the_launcher_and_stamps_the_session(monkeypatch, tmp_path):
 
     def fake_run(args, **kwargs):
         seen["args"] = args
-        seen["script"] = Path(args[2]).read_text(encoding="utf-8")
         _, marker = session.local_paths()
         marker.write_text("ok", encoding="utf-8")
         return subprocess.CompletedProcess(args, 0, "", "")
@@ -43,10 +42,8 @@ def test_run_copies_the_launcher_and_stamps_the_session(monkeypatch, tmp_path):
     assert "session stamped" in note
     assert seen["args"][0] == session.shell()
     assert seen["args"][1] == "/c"
-    assert seen["script"].startswith("@echo off")
-    assert 'call "' in seen["script"]
-    assert str(session.local_paths()[0]) in seen["script"]
     launcher, marker = session.local_paths()
+    assert Path(seen["args"][2]) == launcher
     assert launcher.read_bytes() == session.SOURCE.read_bytes()
     assert marker.is_file()
 
