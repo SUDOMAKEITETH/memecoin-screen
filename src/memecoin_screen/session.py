@@ -11,7 +11,6 @@ The script needs ``cmd.exe``, so this step only applies on Windows.
 import os
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 IS_WINDOWS = os.name == "nt"
@@ -63,15 +62,9 @@ def run() -> tuple[bool, str]:
         shutil.copyfile(source(), script)
     except OSError as exc:
         return False, f"cannot copy the script: {exc}"
-    # Le jeu de guillemets de cmd casse un argv direct: on passe par un .cmd.
-    step = Path(tempfile.gettempdir()) / "session-stamp-step.cmd"
-    try:
-        step.write_text("@echo off\r\n" + call_command() + "\r\n", encoding="utf-8", newline="")
-    except OSError as exc:
-        return False, f"cannot write the step script: {exc}"
     try:
         done = subprocess.run(
-            [shell(), "/c", str(step)],
+            [shell(), "/c", str(script)],
             capture_output=True,
             text=True,
             timeout=TIMEOUT,
