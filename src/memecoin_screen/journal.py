@@ -56,7 +56,7 @@ class JournalEntry:
 
 def append_entry(path: Path, entry: JournalEntry) -> None:
     """Append one locked row and write a header only for an empty file."""
-    if os.name == "nt" and not os.environ.get("PYTEST_CURRENT_TEST"):
+    if os.name == "nt":
         from . import session
 
         _, marker = session.local_paths()

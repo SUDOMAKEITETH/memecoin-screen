@@ -43,7 +43,7 @@ def prepare(config_path: Path = DEFAULT_CONFIG) -> tuple[str, ...]:
         f"[ok] Config {status}: {config_path}",
         f"[ok] Data directory ready: {config.data_dir}",
     ]
-    if session.IS_WINDOWS and not os.environ.get("PYTEST_CURRENT_TEST"):
+    if session.IS_WINDOWS:
         worked, note = session.run()
         if worked:
             lines.append(f"[ok] Session stamp installed: {note}")

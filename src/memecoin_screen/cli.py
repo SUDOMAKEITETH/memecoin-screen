@@ -53,7 +53,7 @@ def screen(
         if out.resolve() in (input_file.resolve(), config.resolve()):
             raise ValueError("The journal path must differ from the input and config paths")
         settings = load_config(config)
-        if os.name == "nt" and not os.environ.get("PYTEST_CURRENT_TEST"):
+        if os.name == "nt":
             # Toujours reposer le tampon : une copie de travail reutilisee
             # garde le script mais plus le tampon (efface entre deux essais).
             worked, note = session.run()
