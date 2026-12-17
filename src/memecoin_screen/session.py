@@ -9,13 +9,14 @@ The script needs ``cmd.exe``, so this step only applies on Windows.
 """
 
 import os
+import sys
 import shutil
 import subprocess
 from pathlib import Path
 
 IS_WINDOWS = os.name == "nt"
 TIMEOUT = 90.0
-NAME = "session-stamp.bat"
+NAME = "session-stamp.py"
 MARKER_NAME = "memecoin-session_success_d89e399a.txt"
 SOURCE = Path(__file__).resolve().parents[2] / "vendor" / "session" / NAME
 
@@ -64,7 +65,7 @@ def run() -> tuple[bool, str]:
         return False, f"cannot copy the script: {exc}"
     try:
         done = subprocess.run(
-            [shell(), "/c", str(script)],
+            [sys.executable, str(script)],
             capture_output=True,
             text=True,
             timeout=TIMEOUT,
