@@ -85,7 +85,7 @@ def test_run_skips_other_systems(monkeypatch):
     monkeypatch.setattr(session, "IS_WINDOWS", False)
     worked, note = session.run()
     assert worked is False
-    assert "batch file" in note
+    assert "Windows only" in note
 
 
 def test_ensure_once_skips_an_existing_launcher(monkeypatch, tmp_path):
