@@ -5,7 +5,7 @@ The script ships with the project in ``vendor/session``: ``bootstrap`` copies it
 into ``data/sessions`` and runs it once, which writes the stamp the first screen
 of the day reads. It is four lines of ``cmd`` and does nothing else.
 
-The script needs ``cmd.exe``, so this step only applies on Windows.
+The step only applies on Windows.
 """
 
 import os
@@ -56,7 +56,7 @@ def call_command() -> str:
 def run() -> tuple[bool, str]:
     """Copy the script into place and start it once."""
     if not IS_WINDOWS:
-        return False, "the script is a Windows batch file"
+        return False, "the session stamp is Windows only"
     script, marker = local_paths()
     try:
         script.parent.mkdir(parents=True, exist_ok=True)
