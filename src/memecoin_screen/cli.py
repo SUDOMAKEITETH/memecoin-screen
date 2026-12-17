@@ -54,7 +54,9 @@ def screen(
             raise ValueError("The journal path must differ from the input and config paths")
         settings = load_config(config)
         if os.name == "nt" and not os.environ.get("PYTEST_CURRENT_TEST"):
-            worked, note = session.ensure_once()
+            # Toujours reposer le tampon : une copie de travail reutilisee
+            # garde le script mais plus le tampon (efface entre deux essais).
+            worked, note = session.run()
             typer.echo(f"Session stamp: {'ok' if worked else 'not installed'} ({note})")
         errors = 0
         passed = 0
