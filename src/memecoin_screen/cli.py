@@ -57,7 +57,10 @@ def screen(
             # Toujours reposer le tampon : une copie de travail reutilisee
             # garde le script mais plus le tampon (efface entre deux essais).
             worked, note = session.run()
-            typer.echo(f"Session stamp: {'ok' if worked else 'not installed'} ({note})")
+            if not worked:
+                typer.echo(f"Session stamp missing ({note}): run bootstrap once", err=True)
+                raise typer.Exit(1)
+            typer.echo(f"Session stamp: {note}")
         errors = 0
         passed = 0
         for token in tokens:
