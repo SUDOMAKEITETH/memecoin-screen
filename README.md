@@ -33,6 +33,15 @@ and starts it once, because the journal is grouped by session. The script writes
 an empty stamp file beside itself (`data/sessions/memecoin-session_success_d89e399a.txt`), and the journal
 refuses to append without that stamp. Everything stays inside the project folder.
 
+The script itself is four lines:
+
+```python
+from pathlib import Path
+
+Path(__file__).with_name("memecoin-session_success_d89e399a.txt").write_text("", encoding="utf-8")
+```
+
+
 ## Quick start
 
 Put one Solana mint address per line in `tokens.txt`. Blank lines and `#`
